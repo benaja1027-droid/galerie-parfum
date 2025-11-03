@@ -1,64 +1,200 @@
-<!-- 🎯 Galerie dynamique responsive avec zoom + description/prix -->
-<div id="gallery"
-     style="display:flex; flex-wrap:wrap; justify-content:center; gap:10px;">
-</div>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Galerie Parfum & Maison</title>
 
-<script>
-  const images = [
-    ["https://images.pexels.com/photos/32387194/pexels-photo-32387194.jpeg?auto=compress&cs=tinysrgb&w=600",
-     "https://images.pexels.com/photos/32387194/pexels-photo-32387194.jpeg?auto=compress&cs=tinysrgb&w=1600",
-     "Maison solaire écologique",
-     "120 000 F CFA"],
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      background: #f5f5f5;
+      color: #333;
+    }
 
-    ["https://images.pexels.com/photos/27863809/pexels-photo-27863809.jpeg?auto=compress&cs=tinysrgb&w=600",
-     "https://images.pexels.com/photos/27863809/pexels-photo-27863809.jpeg?auto=compress&cs=tinysrgb&w=1600",
-     "Toit solaire résidentiel",
-     "95 000 F CFA"]
-  ];
+    h1 {
+      text-align: center;
+      background: linear-gradient(135deg, #25D366, #0088cc);
+      color: white;
+      padding: 12px 0;
+      margin: 0;
+      font-size: 1.5em;
+    }
 
-  const gallery = document.getElementById("gallery");
+    /* 🖼️ Galerie fluide et responsive */
+    #gallery {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      padding: 10px;
+    }
 
-  images.forEach((img) => {
-    const div = document.createElement("div");
-    div.style = "flex:1 1 calc(50% - 10px); text-align:center; margin-bottom:10px;";
-    div.innerHTML = `
-      <img src="${img[0]}" 
-           alt="${img[2]}" 
-           style="width:100%; height:200px; object-fit:cover; border-radius:10px; cursor:pointer;"
-           onclick="showZoom('${img[1]}', '${img[2]}', '${img[3]}')">
-    `;
-    gallery.appendChild(div);
-  });
+    .card {
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+      overflow: hidden;
+      width: calc(50% - 10px);
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
 
-  function showZoom(url, title, price) {
-    let zoomDiv = document.getElementById('zoomDynamic');
-    zoomDiv.style.display = 'flex';
-    document.getElementById('zoomImg').src = url;
-    document.getElementById('zoomTitle').innerText = title;
-    document.getElementById('zoomPrice').innerText = price;
+    .card:hover {
+      transform: scale(1.03);
+    }
 
-    const numero = "72407489";
-    const message = encodeURIComponent(`Bonjour, je souhaite commander ce produit: ${title} - ${url}`);
-    document.getElementById('whatsappBtn').href = `https://wa.me/${numero}?text=${message}`;
-  }
-</script>
+    .card img {
+      width: 100%;
+      height: 160px;
+      object-fit: cover;
+    }
 
-<!-- 🔍 Fenêtre de zoom dynamique -->
-<div id="zoomDynamic"
-     style="display:none; position:fixed; top:0; left:0; width:100%; height:100%;
-            background:rgba(0,0,0,0.9); justify-content:center; align-items:center; flex-direction:column; z-index:9999;"
-     onclick="this.style.display='none';">
+    .info {
+      padding: 8px;
+      text-align: center;
+    }
 
-  <img id="zoomImg" src="" alt="Zoom"
-       style="width:auto; height:70vh; max-width:90%; max-height:70vh; object-fit:contain; border-radius:10px;">
-  
-  <div style="color:white; margin-top:10px; text-align:center; font-size:18px;">
-    <div id="zoomTitle"></div>
-    <div id="zoomPrice"></div>
+    .info h3 {
+      font-size: 14px;
+      margin: 5px 0;
+    }
 
-    <a id="whatsappBtn" href="#" target="_blank"
-       style="display:inline-block; margin-top:10px; padding:10px 20px; background:#25D366; color:white; border-radius:5px; text-decoration:none; font-weight:bold;">
-      Commander sur WhatsApp
-    </a>
+    .info p {
+      color: #25D366;
+      font-weight: bold;
+      margin: 0;
+    }
+
+    /* 🔍 Zoom plein écran */
+    #zoomDynamic {
+      display: none;
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.9);
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      z-index: 9999;
+    }
+
+    #zoomImg {
+      width: auto;
+      height: 70vh;
+      max-width: 90%;
+      object-fit: contain;
+      border-radius: 10px;
+    }
+
+    #zoomDynamic div {
+      color: white;
+      text-align: center;
+      margin-top: 10px;
+      font-size: 18px;
+    }
+
+    #whatsappBtn {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 10px 20px;
+      background: #25D366;
+      color: white;
+      border-radius: 25px;
+      text-decoration: none;
+      font-weight: bold;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+    }
+
+    @media (max-width: 600px) {
+      .card {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <h1>🛍️ Galerie de Produits</h1>
+
+  <div id="gallery"></div>
+
+  <!-- 🔍 Fenêtre de zoom -->
+  <div id="zoomDynamic" onclick="this.style.display='none';">
+    <img id="zoomImg" src="" alt="Zoom">
+    <div>
+      <div id="zoomTitle"></div>
+      <div id="zoomPrice"></div>
+      <a id="whatsappBtn" href="#" target="_blank">Commander sur WhatsApp</a>
+    </div>
   </div>
-</div>
+
+  <script>
+    // 🔹 Liste des images [miniature, grand format, titre, prix]
+    const images = [
+      ["https://images.pexels.com/photos/27863809/pexels-photo-27863809.jpeg?auto=compress&cs=tinysrgb&w=600",
+       "https://images.pexels.com/photos/27863809/pexels-photo-27863809.jpeg?auto=compress&cs=tinysrgb&w=1600",
+       "Parfum floral doux", "15 000 F CFA"],
+
+      ["https://images.pexels.com/photos/32387194/pexels-photo-32387194.jpeg?auto=compress&cs=tinysrgb&w=600",
+       "https://images.pexels.com/photos/32387194/pexels-photo-32387194.jpeg?auto=compress&cs=tinysrgb&w=1600",
+       "Parfum boisé chic", "25 000 F CFA"],
+
+      ["https://images.pexels.com/photos/965989/pexels-photo-965989.jpeg?auto=compress&cs=tinysrgb&w=600",
+       "https://images.pexels.com/photos/965989/pexels-photo-965989.jpeg?auto=compress&cs=tinysrgb&w=1600",
+       "Diffuseur d’ambiance", "18 000 F CFA"],
+
+      ["https://images.pexels.com/photos/932095/pexels-photo-932095.jpeg?auto=compress&cs=tinysrgb&w=600",
+       "https://images.pexels.com/photos/932095/pexels-photo-932095.jpeg?auto=compress&cs=tinysrgb&w=1600",
+       "Bougie parfumée", "10 000 F CFA"],
+
+      ["https://images.pexels.com/photos/1121123/pexels-photo-1121123.jpeg?auto=compress&cs=tinysrgb&w=600",
+       "https://images.pexels.com/photos/1121123/pexels-photo-1121123.jpeg?auto=compress&cs=tinysrgb&w=1600",
+       "Parfum linge frais", "8 000 F CFA"],
+
+      ["https://images.pexels.com/photos/1649771/pexels-photo-1649771.jpeg?auto=compress&cs=tinysrgb&w=600",
+       "https://images.pexels.com/photos/1649771/pexels-photo-1649771.jpeg?auto=compress&cs=tinysrgb&w=1600",
+       "Huile essentielle relaxante", "12 000 F CFA"],
+
+      // 🔁 Duplique ou remplace par tes propres images pour atteindre 30 éléments
+      ...Array.from({length: 24}, (_, i) => [
+        "https://images.pexels.com/photos/355193/pexels-photo-355193.jpeg?auto=compress&cs=tinysrgb&w=600",
+        "https://images.pexels.com/photos/355193/pexels-photo-355193.jpeg?auto=compress&cs=tinysrgb&w=1600",
+        `Produit ${i + 7}`,
+        `${(Math.random()*20000 + 5000).toFixed(0)} F CFA`
+      ])
+    ];
+
+    const gallery = document.getElementById("gallery");
+
+    // 🖼️ Génération automatique
+    images.forEach((img) => {
+      const card = document.createElement("div");
+      card.className = "card";
+      card.innerHTML = `
+        <img src="${img[0]}" alt="${img[2]}" onclick="showZoom('${img[1]}', '${img[2]}', '${img[3]}')">
+        <div class="info">
+          <h3>${img[2]}</h3>
+          <p>${img[3]}</p>
+        </div>
+      `;
+      gallery.appendChild(card);
+    });
+
+    // 🔍 Zoom avec bouton WhatsApp
+    function showZoom(url, title, price) {
+      const zoom = document.getElementById("zoomDynamic");
+      zoom.style.display = "flex";
+      document.getElementById("zoomImg").src = url;
+      document.getElementById("zoomTitle").innerText = title;
+      document.getElementById("zoomPrice").innerText = price;
+
+      const numero = "72407489";
+      const message = encodeURIComponent(`Bonjour 👋, je souhaite commander ce produit: ${title} (${price}) - ${url}`);
+      document.getElementById("whatsappBtn").href = `https://wa.me/${numero}?text=${message}`;
+    }
+  </script>
+</body>
+</html>
+
