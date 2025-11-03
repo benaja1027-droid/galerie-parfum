@@ -3,77 +3,48 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Galerie Parfum & Maison</title>
-
+  <title>Galerie produits - InnovX</title>
   <style>
+    /* 🌟 Mise en page générale */
     body {
       margin: 0;
-      font-family: 'Poppins', sans-serif;
-      background: #f5f5f5;
-      color: #333;
-    }
-
-    h1 {
-      text-align: center;
-      background: linear-gradient(135deg, #25D366, #0088cc);
-      color: white;
-      padding: 12px 0;
-      margin: 0;
-      font-size: 1.5em;
-    }
-
-    /*  La haute couture */
-    #gallery {
+      font-family: Arial, sans-serif;
+      background-color: #f7f7f7;
       display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 10px;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* 🖼️ Galerie responsive */
+    #gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 8px;
       padding: 10px;
-    }
-
-    .card {
-      background: white;
-      border-radius: 12px;
-      box-shadow: 0 3px 6px rgba(0,0,0,0.1);
-      overflow: hidden;
-      width: calc(50% - 10px);
-      cursor: pointer;
-      transition: transform 0.2s ease;
-    }
-
-    .card:hover {
-      transform: scale(1.03);
-    }
-
-    .card img {
       width: 100%;
-      height: 160px;
+      max-width: 800px;
+    }
+
+    #gallery img {
+      width: 100%;
+      height: 150px;
       object-fit: cover;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: transform 0.3s ease;
     }
 
-    .info {
-      padding: 8px;
-      text-align: center;
+    #gallery img:hover {
+      transform: scale(1.05);
     }
 
-    .info h3 {
-      font-size: 14px;
-      margin: 5px 0;
-    }
-
-    .info p {
-      color: #25D366;
-      font-weight: bold;
-      margin: 0;
-    }
-
-    /* 🔍 Zoom plein écran */
+    /* 🔍 Fenêtre de zoom */
     #zoomDynamic {
       display: none;
       position: fixed;
       top: 0; left: 0;
       width: 100%; height: 100%;
-      background: rgba(0,0,0,0.9);
+      background: rgba(0,0,0,0.95);
       justify-content: center;
       align-items: center;
       flex-direction: column;
@@ -84,14 +55,14 @@
       width: auto;
       height: 70vh;
       max-width: 90%;
-      object-fit: contain;
       border-radius: 10px;
+      box-shadow: 0 0 20px rgba(255,255,255,0.2);
     }
 
-    #zoomDynamic div {
+    #zoomInfo {
       color: white;
+      margin-top: 15px;
       text-align: center;
-      margin-top: 10px;
       font-size: 18px;
     }
 
@@ -101,29 +72,22 @@
       padding: 10px 20px;
       background: #25D366;
       color: white;
-      border-radius: 25px;
+      border-radius: 5px;
       text-decoration: none;
       font-weight: bold;
-      box-shadow: 0 2px 4px rgba(0,0,0,0.3);
     }
 
-    @media (max-width: 600px) {
-      .card {
-        width: 100%;
-      }
-    }
   </style>
 </head>
 <body>
 
-  <h1> La haute couture</h1>
-
+  <!-- 🖼️ Galerie dynamique -->
   <div id="gallery"></div>
 
-  <!-- 🔍 Fenêtre de zoom -->
-  <div id="zoomDynamic" onclick="this.style.display='none';">
+  <!-- 🔍 Zoom dynamique -->
+  <div id="zoomDynamic" onclick="closeZoom()">
     <img id="zoomImg" src="" alt="Zoom">
-    <div>
+    <div id="zoomInfo">
       <div id="zoomTitle"></div>
       <div id="zoomPrice"></div>
       <a id="whatsappBtn" href="#" target="_blank">Commander sur WhatsApp</a>
@@ -131,70 +95,43 @@
   </div>
 
   <script>
-    // 🔹 Liste des images [miniature, grand format, titre, prix]
+    // 🔹 Images [miniature, grande image, titre, prix]
     const images = [
       ["https://images.pexels.com/photos/27863809/pexels-photo-27863809.jpeg?auto=compress&cs=tinysrgb&w=600",
        "https://images.pexels.com/photos/27863809/pexels-photo-27863809.jpeg?auto=compress&cs=tinysrgb&w=1600",
-       "Parfum floral doux", "15 000 F CFA"],
-
+       "Toit solaire résidentiel", "95 000 F CFA"],
       ["https://images.pexels.com/photos/32387194/pexels-photo-32387194.jpeg?auto=compress&cs=tinysrgb&w=600",
        "https://images.pexels.com/photos/32387194/pexels-photo-32387194.jpeg?auto=compress&cs=tinysrgb&w=1600",
-       "Parfum boisé chic", "25 000 F CFA"],
-
-      ["https://images.pexels.com/photos/965989/pexels-photo-965989.jpeg?auto=compress&cs=tinysrgb&w=600",
-       "https://images.pexels.com/photos/965989/pexels-photo-965989.jpeg?auto=compress&cs=tinysrgb&w=1600",
-       "Diffuseur d’ambiance", "18 000 F CFA"],
-
-      ["https://images.pexels.com/photos/932095/pexels-photo-932095.jpeg?auto=compress&cs=tinysrgb&w=600",
-       "https://images.pexels.com/photos/932095/pexels-photo-932095.jpeg?auto=compress&cs=tinysrgb&w=1600",
-       "Bougie parfumée", "10 000 F CFA"],
-
-      ["https://images.pexels.com/photos/1121123/pexels-photo-1121123.jpeg?auto=compress&cs=tinysrgb&w=600",
-       "https://images.pexels.com/photos/1121123/pexels-photo-1121123.jpeg?auto=compress&cs=tinysrgb&w=1600",
-       "Parfum linge frais", "8 000 F CFA"],
-
-      ["https://images.pexels.com/photos/1649771/pexels-photo-1649771.jpeg?auto=compress&cs=tinysrgb&w=600",
-       "https://images.pexels.com/photos/1649771/pexels-photo-1649771.jpeg?auto=compress&cs=tinysrgb&w=1600",
-       "Huile essentielle relaxante", "12 000 F CFA"],
-
-      // 🔁 Duplique ou remplace par tes propres images pour atteindre 30 éléments
-      ...Array.from({length: 24}, (_, i) => [
-        "https://images.pexels.com/photos/355193/pexels-photo-355193.jpeg?auto=compress&cs=tinysrgb&w=600",
-        "https://images.pexels.com/photos/355193/pexels-photo-355193.jpeg?auto=compress&cs=tinysrgb&w=1600",
-        `Produit ${i + 7}`,
-        `${(Math.random()*20000 + 5000).toFixed(0)} F CFA`
-      ])
+       "Maison solaire écologique", "120 000 F CFA"],
+      // 🖼️ Ajoute ici d’autres images (jusqu’à 30)
     ];
 
+    // 🔹 Génération automatique de la galerie
     const gallery = document.getElementById("gallery");
-
-    // 🖼️ Génération automatique
     images.forEach((img) => {
-      const card = document.createElement("div");
-      card.className = "card";
-      card.innerHTML = `
-        <img src="${img[0]}" alt="${img[2]}" onclick="showZoom('${img[1]}', '${img[2]}', '${img[3]}')">
-        <div class="info">
-          <h3>${img[2]}</h3>
-          <p>${img[3]}</p>
-        </div>
-      `;
-      gallery.appendChild(card);
+      const el = document.createElement("img");
+      el.src = img[0];
+      el.alt = img[2];
+      el.onclick = () => showZoom(img[1], img[2], img[3]);
+      gallery.appendChild(el);
     });
 
-    // 🔍 Zoom avec bouton WhatsApp
+    // 🔹 Fonction zoom
     function showZoom(url, title, price) {
       const zoom = document.getElementById("zoomDynamic");
-      zoom.style.display = "flex";
       document.getElementById("zoomImg").src = url;
       document.getElementById("zoomTitle").innerText = title;
       document.getElementById("zoomPrice").innerText = price;
-
       const numero = "72407489";
-      const message = encodeURIComponent(`Bonjour 👋, je souhaite commander ce produit: ${title} (${price}) - ${url}`);
+      const message = encodeURIComponent(`Bonjour, je souhaite commander ce produit: ${title} - ${url}`);
       document.getElementById("whatsappBtn").href = `https://wa.me/${numero}?text=${message}`;
+      zoom.style.display = "flex";
+    }
+
+    // 🔹 Fermer zoom
+    function closeZoom() {
+      document.getElementById("zoomDynamic").style.display = "none";
     }
   </script>
 </body>
 </html>
-
